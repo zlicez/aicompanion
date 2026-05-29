@@ -1,0 +1,20 @@
+{
+  "entity.aicompanion.companion": "AI Companion",
+  "item.aicompanion.companion_core": "Companion Core",
+  "message.aicompanion.summoned": "Companion summoned.",
+  "message.aicompanion.dismissed": "Companion dismissed.",
+  "message.aicompanion.come": "Companion is coming to you.",
+  "message.aicompanion.renamed": "Companion renamed.",
+  "message.aicompanion.none": "No companion found nearby.",
+  "message.aicompanion.sit": "Companion: staying put.",
+  "message.aicompanion.follow": "Companion: following you.",
+  "message.aicompanion.named": "Companion named: %s",
+  "screen.aicompanion.naming.title": "Name your AI companion",
+  "screen.aicompanion.naming.field": "Companion name",
+  "screen.aicompanion.naming.done": "Confirm",
+  "screen.aicompanion.choice.title": "Play with an AI companion?",
+  "screen.aicompanion.choice.with": "With AI companion",
+  "screen.aicompanion.choice.without": "Without (skip)",
+  "message.aicompanion.thinking": "%s is thinking...",
+  "message.aicompanion.chat_error": "(your companion didn't respond — is the model running?)"
+}

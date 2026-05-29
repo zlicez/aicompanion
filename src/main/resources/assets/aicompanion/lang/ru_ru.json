@@ -1,0 +1,20 @@
+{
+  "entity.aicompanion.companion": "ИИ-компаньон",
+  "item.aicompanion.companion_core": "Ядро компаньона",
+  "message.aicompanion.summoned": "Компаньон призван.",
+  "message.aicompanion.dismissed": "Компаньон отозван.",
+  "message.aicompanion.come": "Компаньон идёт к вам.",
+  "message.aicompanion.renamed": "Компаньон переименован.",
+  "message.aicompanion.none": "Поблизости нет компаньона.",
+  "message.aicompanion.sit": "Компаньон: остаётся на месте.",
+  "message.aicompanion.follow": "Компаньон: следует за вами.",
+  "message.aicompanion.named": "Компаньон назван: %s",
+  "screen.aicompanion.naming.title": "Назовите вашего ИИ-компаньона",
+  "screen.aicompanion.naming.field": "Имя компаньона",
+  "screen.aicompanion.naming.done": "Подтвердить",
+  "screen.aicompanion.choice.title": "Играть с ИИ-компаньоном?",
+  "screen.aicompanion.choice.with": "С ИИ-компаньоном",
+  "screen.aicompanion.choice.without": "Без компаньона",
+  "message.aicompanion.thinking": "%s думает...",
+  "message.aicompanion.chat_error": "(компаньон не ответил — модель запущена?)"
+}
