@@ -19,8 +19,8 @@ import java.util.List;
  */
 public final class WorldSnapshot {
 
-    private static final double SCAN_RADIUS = 16.0;
-    private static final int MAX_LISTED_HOSTILES = 6;
+    private static final double SCAN_RADIUS = 64.0;
+    private static final int MAX_LISTED_HOSTILES = 8;
 
     public static String build(ServerPlayer owner, @Nullable CompanionEntity companion) {
         ServerLevel level = owner.serverLevel();
@@ -45,7 +45,7 @@ public final class WorldSnapshot {
                 owner.getFoodData().getFoodLevel(),
                 hand.isEmpty() ? "nothing" : hand.getHoverName().getString()));
 
-        String biome = level.getBiome(pp).unwrapKey().map(k -> k.location().getPath()).orElse("unknown");
+        String biome = level.getBiome(pp).unwrapKey().map(k -> k.location().getPath().replace('_', ' ')).orElse("unknown");
         String weather = level.isThundering() ? "thunderstorm" : (level.isRaining() ? "rain" : "clear");
         String time = level.isNight() ? "night" : "day";
         sb.append(String.format("Environment: biome %s, %s, weather %s, light level %d.%n",

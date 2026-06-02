@@ -5,6 +5,7 @@ import com.mixan.aicompanion.data.CompanionSavedData;
 import com.mixan.aicompanion.entity.CompanionEntity;
 import com.mixan.aicompanion.llm.ChatTurn;
 import com.mixan.aicompanion.llm.LlmClient;
+import com.mixan.aicompanion.world.ActionExecutor;
 import com.mixan.aicompanion.world.WorldSnapshot;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -43,8 +44,8 @@ public final class CompanionChatHandler {
         CompanionEntity companion = player.serverLevel().getEntitiesOfClass(CompanionEntity.class,
                 player.getBoundingBox().inflate(256.0),
                 c -> player.getUUID().equals(c.getOwnerUUID())).stream().findFirst().orElse(null);
-        final String system = ConversationManager.systemPrompt(companionName)
-                + "\n\nCURRENT SITUATION (live game state — use it to answer accurately):\n"
+        final String system = ConversationManager.actionSystemPrompt(companionName)
+                + "\n\nCURRENT SITUATION (live game state — use it to choose your reply and action):\n"
                 + WorldSnapshot.build(player, companion);
 
         player.displayClientMessage(Component.translatable("message.aicompanion.thinking", companionName), true);
@@ -57,13 +58,32 @@ public final class CompanionChatHandler {
                 reply = null;
                 CompanionMod.LOGGER.warn("[AI Companion] chat failed: {}", e.toString());
             }
-            final String finalReply = reply;
+            final boolean failed = (reply == null);
+            final String rawReply = reply;
+            final CompanionReply parsed = CompanionActionParser.parse(reply);
             server.execute(() -> {
-                if (finalReply == null || finalReply.isEmpty()) {
+                if (failed) {
                     player.sendSystemMessage(Component.translatable("message.aicompanion.chat_error"));
-                } else {
-                    ConversationManager.record(id, userMessage, finalReply);
-                    player.sendSystemMessage(Component.literal("<" + companionName + "> " + finalReply));
+                    return;
+                }
+                CompanionMod.LOGGER.info("[AI Companion] raw reply: {}", rawReply);
+                String say = parsed.say();
+                if (say != null && !say.isBlank()) {
+                    player.sendSystemMessage(Component.literal("<" + companionName + "> " + say));
+                }
+                // Store the raw reply (JSON) so the model keeps seeing its own format in history.
+                ConversationManager.record(id, userMessage, rawReply);
+                if (parsed.commands().isEmpty()) {
+                    return;
+                }
+                // Re-find the companion on the server thread (it may have moved since the request).
+                CompanionEntity live = player.serverLevel().getEntitiesOfClass(CompanionEntity.class,
+                        player.getBoundingBox().inflate(256.0),
+                        c -> player.getUUID().equals(c.getOwnerUUID())).stream().findFirst().orElse(null);
+                for (CompanionCommand command : parsed.commands()) {
+                    String result = ActionExecutor.execute(player, live, command);
+                    CompanionMod.LOGGER.info("[AI Companion] verb='{}' args={} companion={} result={}",
+                            command.normalizedVerb(), command.args(), live != null, result);
                 }
             });
         });

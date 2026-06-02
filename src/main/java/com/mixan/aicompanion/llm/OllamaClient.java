@@ -53,6 +53,14 @@ public class OllamaClient implements LlmClient {
         root.addProperty("model", model);
         root.addProperty("stream", false);
 
+        // Lower temperature keeps replies on-topic and curbs qwen2.5's tendency to drift
+        // mid-sentence into another language (e.g. Chinese characters).
+        JsonObject options = new JsonObject();
+        options.addProperty("temperature", 0.6);
+        options.addProperty("top_p", 0.9);
+        options.addProperty("repeat_penalty", 1.1);
+        root.add("options", options);
+
         JsonArray messages = new JsonArray();
         if (system != null && !system.isEmpty()) {
             JsonObject sys = new JsonObject();
